@@ -761,7 +761,7 @@ img {
   flex-direction: column;
   align-items: center;
   gap: 5px;
-  width: 60px;
+  width: 76px;
 }
 
 .story-ring {
@@ -811,10 +811,10 @@ img {
 }
 
 .story-handle {
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 500;
   color: var(--ink-muted);
-  max-width: 60px;
+  max-width: 76px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

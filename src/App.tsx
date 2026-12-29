@@ -471,6 +471,8 @@ export const App: React.FC = () => {
     [activityItems],
   );
 
+  const getAuthorFilterKey = (p: FlipPost) => (p.isSeed ? `seed:${p.authorHandle}` : p.ownerId);
+
   // Horizontal active poster strip with dual conic ring for unvoted posters
   const storyAuthors = useMemo(() => {
     const map = new Map<
@@ -484,11 +486,12 @@ export const App: React.FC = () => {
       }
     >();
     for (const p of publicPosts) {
-      const existing = map.get(p.ownerId);
+      const key = getAuthorFilterKey(p);
+      const existing = map.get(key);
       const isUnvoted = !votesByPostId[p.id];
       if (!existing) {
-        map.set(p.ownerId, {
-          ownerId: p.ownerId,
+        map.set(key, {
+          ownerId: key,
           handle: p.authorHandle,
           initials: p.authorInitials,
           color: p.authorColor,
@@ -503,7 +506,7 @@ export const App: React.FC = () => {
 
   const visibleFeedPosts = useMemo(() => {
     const base = publicPosts.filter((p) => {
-      if (selectedAuthorId && p.ownerId !== selectedAuthorId) return false;
+      if (selectedAuthorId && getAuthorFilterKey(p) !== selectedAuthorId) return false;
       if (feedFilter === 'flip') return p.kind === 'flip';
       if (feedFilter === 'verdict') return p.kind === 'verdict';
       if (feedFilter === 'friends') return p.isFriendSeed || p.ownerId === user?.uid;
@@ -1084,9 +1087,10 @@ export const App: React.FC = () => {
                         }
                         onOpenShare={(p) => setSharePost(p)}
                         onToggleSave={(p) => void handleToggleSave(p)}
-                        onFilterAuthor={(ownerId) =>
-                          setSelectedAuthorId((prev) => (prev === ownerId ? null : ownerId))
-                        }
+                        onFilterAuthor={() => {
+                          const key = getAuthorFilterKey(post);
+                          setSelectedAuthorId((prev) => (prev === key ? null : key));
+                        }}
                         onDelete={(p) => void handleDeletePost(p)}
                         onOpenLightbox={(url) => setLightboxUrl(url)}
                       />
