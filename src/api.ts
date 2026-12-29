@@ -99,11 +99,50 @@ export async function apiDeleteComment(commentId: string): Promise<void> {
   }
 }
 
+export async function apiListPosts(): Promise<FlipPost[]> {
+  const res = await fetch('/api/posts', {
+    method: 'GET',
+    headers: { Accept: 'application/json' },
+  });
+  if (!res.ok) {
+    throw new Error(await parseErrorMessage(res));
+  }
+  const data = (await res.json()) as { posts?: FlipPost[] };
+  return Array.isArray(data.posts) ? data.posts : [];
+}
+
+export async function apiGetPost(postId: string): Promise<FlipPost | null> {
+  const res = await fetch(`/api/posts/${encodeURIComponent(postId)}`, {
+    method: 'GET',
+    headers: { Accept: 'application/json' },
+  });
+  if (res.status === 404) return null;
+  if (!res.ok) {
+    throw new Error(await parseErrorMessage(res));
+  }
+  const data = (await res.json()) as { post?: FlipPost };
+  return data.post ?? null;
+}
+
+export async function apiListComments(postId: string): Promise<CommentRecord[]> {
+  const res = await fetch(`/api/posts/${encodeURIComponent(postId)}/comments`, {
+    method: 'GET',
+    headers: { Accept: 'application/json' },
+  });
+  if (!res.ok) {
+    throw new Error(await parseErrorMessage(res));
+  }
+  const data = (await res.json()) as { comments?: CommentRecord[] };
+  return Array.isArray(data.comments) ? data.comments : [];
+}
+
 export async function apiSuggestPrompt(params: {
   hint?: string;
   topic?: FlipTopic;
   kind?: FlipKind;
   imageDataUrl?: string;
+  offset?: number;
+  salt?: number;
 }): Promise<SuggestPromptResponse> {
   const headers = await getBearerHeaders(false);
   const res = await fetch('/api/suggest-prompt', {

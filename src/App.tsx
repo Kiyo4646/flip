@@ -28,7 +28,7 @@ import {
   User as UserIcon,
   X,
 } from 'lucide-react';
-import { apiDeletePost, apiVotePost } from './api';
+import { apiDeletePost, apiGetPost, apiListPosts, apiVotePost } from './api';
 import { ActivityView } from './components/ActivityView';
 import { ComposerModal } from './components/ComposerModal';
 import { CommentsModal } from './components/CommentsModal';
@@ -156,8 +156,34 @@ export const App: React.FC = () => {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  // Public live feed listener (NO login wall, NO composite index required)
+  // Public live feed listener with immediate same-origin Firestore API hydration (NO login wall, NO composite index)
   useEffect(() => {
+    let cancelled = false;
+    let snapshotSucceeded = false;
+    let apiSucceeded = false;
+
+    const hydrateFeed = async (showErrorIfBothFail: boolean) => {
+      try {
+        const list = await apiListPosts();
+        if (cancelled) return;
+        apiSucceeded = true;
+        if (!snapshotSucceeded) {
+          setPublicPosts(list);
+        }
+        setFeedLoading(false);
+        setFeedError(null);
+      } catch (err) {
+        if (cancelled) return;
+        if (showErrorIfBothFail && !snapshotSucceeded && !apiSucceeded) {
+          console.error('Public feed API fallback error:', err);
+          setFeedError('Could not load the live feed right now.');
+          setFeedLoading(false);
+        }
+      }
+    };
+
+    void hydrateFeed(false);
+
     const q = query(
       collection(db, 'posts'),
       where('isPublic', '==', true),
@@ -166,6 +192,8 @@ export const App: React.FC = () => {
     const unsub = onSnapshot(
       q,
       (snap) => {
+        if (cancelled) return;
+        snapshotSucceeded = true;
         const list: FlipPost[] = snap.docs.map((d) => ({
           id: d.id,
           ...(d.data() as Omit<FlipPost, 'id'>),
@@ -176,15 +204,21 @@ export const App: React.FC = () => {
         setFeedError(null);
       },
       (err) => {
-        console.error('Public feed listener error:', err);
-        setFeedError('Could not load the live feed right now.');
-        setFeedLoading(false);
+        console.warn('Public feed live listener unavailable, using API hydration:', err);
+        if (!apiSucceeded) {
+          void hydrateFeed(true);
+        } else {
+          setFeedLoading(false);
+        }
       },
     );
-    return () => unsub();
+    return () => {
+      cancelled = true;
+      unsub();
+    };
   }, []);
 
-  // Deep-link fallback fetch if the shared post is outside the first 60 public docs
+  // Deep-link fallback fetch (API + Firestore) if the shared post is outside the first 60 public docs
   useEffect(() => {
     if (!deepLinkPostId) {
       setDeepLinkPost(null);
@@ -198,18 +232,36 @@ export const App: React.FC = () => {
     let cancelled = false;
     void (async () => {
       try {
+        const fromApi = await apiGetPost(deepLinkPostId);
+        if (!cancelled && fromApi) {
+          setDeepLinkPost(fromApi);
+          return;
+        }
+      } catch (err) {
+        console.warn('Deep-link API fetch skipped:', err);
+      }
+      try {
         const snap = await getDoc(doc(db, 'posts', deepLinkPostId));
         if (!cancelled && snap.exists()) {
           setDeepLinkPost({ id: snap.id, ...(snap.data() as Omit<FlipPost, 'id'>) });
         }
       } catch (err) {
-        console.warn('Deep-link fetch skipped:', err);
+        console.warn('Deep-link Firestore fetch skipped:', err);
       }
     })();
     return () => {
       cancelled = true;
     };
   }, [deepLinkPostId, publicPosts]);
+
+  // Keep document.title synced when navigating into or out of /f/:postId
+  useEffect(() => {
+    if (deepLinkPostId && deepLinkPost) {
+      document.title = `${deepLinkPost.question} — flip`;
+    } else {
+      document.title = 'flip — Pick a side on real moments';
+    }
+  }, [deepLinkPostId, deepLinkPost]);
 
   // Gate ALL private listeners strictly inside onAuthStateChanged
   useEffect(() => {

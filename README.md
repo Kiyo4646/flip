@@ -26,6 +26,9 @@ npm run seed       # idempotently seed showcase posts, secrets, and comments
 ## API Endpoints
 
 - `GET /api/health` — liveness & database ID
+- `GET /api/posts` — public feed read endpoint (zero PII, zero `flipSecrets`)
+- `GET /api/posts/:postId` — single public post read endpoint
+- `GET /api/posts/:postId/comments` — public comments and photo replies for a public post
 - `POST /api/posts` *(auth)* — validates fields, creates `posts/{postId}` and server-only `flipSecrets/{postId}`
 - `DELETE /api/posts/:postId` *(auth, owner)* — deletes post, secret, and associated comments
 - `POST /api/posts/:postId/vote` *(auth)* — atomic one-vote-per-user transaction returning reveal, crowd split, and updated stats

@@ -6,7 +6,7 @@ import {
   where,
 } from 'firebase/firestore';
 import { Camera, Send, Trash2, X } from 'lucide-react';
-import { apiCreateComment, apiDeleteComment } from '../api';
+import { apiCreateComment, apiDeleteComment, apiListComments } from '../api';
 import { auth, db } from '../firebase';
 import type { CommentRecord, FlipPost, VoteRecord } from '../types';
 import {
@@ -47,6 +47,32 @@ export const CommentsModal: React.FC<CommentsModalProps> = ({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
+    let cancelled = false;
+    let snapshotSucceeded = false;
+    let apiSucceeded = false;
+
+    const hydrateFromApi = async (showErrorIfBothFail: boolean) => {
+      try {
+        const list = await apiListComments(post.id);
+        if (cancelled) return;
+        apiSucceeded = true;
+        if (!snapshotSucceeded) {
+          setComments(list);
+        }
+        setLoading(false);
+        setLoadError(null);
+      } catch (err) {
+        if (cancelled) return;
+        if (showErrorIfBothFail && !snapshotSucceeded && !apiSucceeded) {
+          console.error('Comments API fallback error:', err);
+          setLoadError('Unable to load replies right now.');
+          setLoading(false);
+        }
+      }
+    };
+
+    void hydrateFromApi(false);
+
     const q = query(
       collection(db, 'comments'),
       where('isPublic', '==', true),
@@ -55,6 +81,8 @@ export const CommentsModal: React.FC<CommentsModalProps> = ({
     const unsub = onSnapshot(
       q,
       (snap) => {
+        if (cancelled) return;
+        snapshotSucceeded = true;
         const list: CommentRecord[] = snap.docs.map((d) => ({
           id: d.id,
           ...(d.data() as Omit<CommentRecord, 'id'>),
@@ -66,12 +94,18 @@ export const CommentsModal: React.FC<CommentsModalProps> = ({
         setLoadError(null);
       },
       (err) => {
-        console.error('Comments listener error:', err);
-        setLoadError('Unable to load replies right now.');
-        setLoading(false);
+        console.warn('Comments live listener unavailable, using API hydration:', err);
+        if (!apiSucceeded) {
+          void hydrateFromApi(true);
+        } else {
+          setLoading(false);
+        }
       },
     );
-    return () => unsub();
+    return () => {
+      cancelled = true;
+      unsub();
+    };
   }, [post.id]);
 
   const displayedComments = useMemo(() => {

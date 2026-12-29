@@ -75,6 +75,7 @@ export const ComposerModal: React.FC<ComposerModalProps> = ({
   const previewCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const drawingRef = useRef(false);
   const currentStrokeRef = useRef<BlurStroke | null>(null);
+  const suggestOffsetRef = useRef(0);
 
   const redraw = (nextStrokes: BlurStroke[]) => {
     const base = baseCanvasRef.current;
@@ -184,6 +185,8 @@ export const ComposerModal: React.FC<ComposerModalProps> = ({
   const handleSuggest = async () => {
     setSuggestLoading(true);
     setFormError(null);
+    const offset = suggestOffsetRef.current;
+    suggestOffsetRef.current += 1;
     try {
       const imageDataUrl = hasPhoto ? getCompressedDataUrl() : undefined;
       const res = await apiSuggestPrompt({
@@ -191,6 +194,8 @@ export const ComposerModal: React.FC<ComposerModalProps> = ({
         topic,
         kind,
         imageDataUrl,
+        offset,
+        salt: Date.now() + offset,
       });
       setSuggestions(res.suggestions || []);
       setAiPowered(res.aiPowered);

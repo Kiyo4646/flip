@@ -263,6 +263,7 @@ const CURATED_PROMPTS = {
       { question: 'Under Rs 150 plate or cafe bill flex?', optA: 'Under Rs 150', optB: 'Cafe splurge' },
       { question: 'Follow the recipe or total fridge improvisation?', optA: 'By the book', optB: 'Pure improv' },
       { question: 'Morning bake or midnight kitchen experiment?', optA: 'Morning bake', optB: 'Midnight cook' },
+      { question: 'Leftovers remix or cooked fresh tonight?', optA: 'Leftover flip', optB: 'Cooked fresh' },
     ],
     verdict: [
       { question: 'Weeknight hero dinner or too much effort?', optA: 'Worth making', optB: 'Order instead' },
@@ -270,6 +271,7 @@ const CURATED_PROMPTS = {
       { question: 'Comfort plate classic or hype check?', optA: 'Pure comfort', optB: 'Overhyped' },
       { question: 'Share the bowl or guard it fiercely?', optA: 'Will share', optB: 'All mine' },
       { question: 'Street stall beats fancy cafe here?', optA: 'Street wins', optB: 'Cafe wins' },
+      { question: 'Needs extra chilli oil or balanced as-is?', optA: 'Add heat', optB: 'Just right' },
     ],
   },
   thrift: {
@@ -278,11 +280,16 @@ const CURATED_PROMPTS = {
       { question: 'Under Rs 500 steal or splurge piece?', optA: 'Under Rs 500', optB: 'Splurge buy' },
       { question: 'Bought yesterday or owned for five years?', optA: 'Brand new', optB: 'Five yrs old' },
       { question: 'Borrowed from a sibling or lucky flea market grab?', optA: 'Borrowed', optB: 'Flea market' },
+      { question: 'Tailor-saved discard or showroom original?', optA: 'Fixed it up', optB: 'Showroom' },
+      { question: 'Found on trip abroad or Sunday local bazaar?', optA: 'Travel find', optB: 'Local bazaar' },
     ],
     verdict: [
       { question: 'Instant cop or leave it on the rack?', optA: 'Instant cop', optB: 'Hard pass' },
       { question: 'Daily staple energy or once-a-year wear?', optA: 'Daily staple', optB: 'Rare wear' },
       { question: 'Alter the sleeves or keep it oversized?', optA: 'Keep baggy', optB: 'Tailor it' },
+      { question: 'Keep the patina or deep clean to new?', optA: 'Keep patina', optB: 'Clean it' },
+      { question: 'Frame-worthy find or sneaky impulse buy?', optA: 'Total gem', optB: 'Impulse buy' },
+      { question: 'Gift it to a friend or lock it in your closet?', optA: 'Keep it', optB: 'Gift it' },
     ],
   },
   desks: {
@@ -290,11 +297,17 @@ const CURATED_PROMPTS = {
       { question: 'Built on a weekend budget or studio gear?', optA: 'Budget build', optB: 'Studio setup' },
       { question: 'Always this clean or staged for the photo?', optA: 'Actually neat', optB: 'Quickly swept' },
       { question: 'WFH corner or neighborhood cafe table?', optA: 'Home corner', optB: 'Cafe desk' },
+      { question: 'Morning start setup or 2 AM crunch scene?', optA: '9 AM calm', optB: '2 AM crunch' },
+      { question: 'DIY desk build or flat-pack store kit?', optA: 'DIY build', optB: 'Store bought' },
+      { question: 'Zero clutter daily or hidden cable chaos behind?', optA: 'Truly tidy', optB: 'Cable mess' },
     ],
     verdict: [
       { question: 'Ships code fast or pure ambient vibes?', optA: 'Ships code', optB: 'Pure vibes' },
       { question: 'Needs a second monitor or clean single screen?', optA: 'Add monitor', optB: 'One is enough' },
       { question: 'Warm lamp glow or bright daylight energy?', optA: 'Warm lamp', optB: 'Daylight' },
+      { question: 'Add a desk plant or keep it ultra-minimal?', optA: 'Add green', optB: 'Keep sparse' },
+      { question: 'Cozy reading nook or deep-work bunker?', optA: 'Reading nook', optB: 'Work bunker' },
+      { question: 'Wireless everything or wired reliability?', optA: 'All wireless', optB: 'Wired wins' },
     ],
   },
   views: {
@@ -302,11 +315,17 @@ const CURATED_PROMPTS = {
       { question: 'Unedited phone snap or color-graded shot?', optA: 'Straight raw', optB: 'Color graded' },
       { question: '6 AM sunrise or golden hour dusk?', optA: 'Sunrise', optB: 'Sunset' },
       { question: 'Five minutes from home or weekend trip?', optA: 'Right nearby', optB: 'Road trip' },
+      { question: 'Caught from a bus window or planned viewpoint?', optA: 'Bus window', optB: 'Planned stop' },
+      { question: 'Taken yesterday or deep camera-roll archive?', optA: 'Yesterday', optB: 'Throwback' },
+      { question: 'Zoomed phone crop or wide-angle lens?', optA: 'Phone zoom', optB: 'Wide lens' },
     ],
     verdict: [
       { question: 'Stop everything and stare or keep walking?', optA: 'Stay & watch', optB: 'Keep moving' },
       { question: 'Window seat magic or rooftop view wins?', optA: 'Rooftop view', optB: 'Street level' },
       { question: 'No filter needed or crop tighter?', optA: 'Keep wide', optB: 'Crop closer' },
+      { question: 'Postcard print worthy or story-only moment?', optA: 'Print it', optB: 'Story only' },
+      { question: 'Monsoon clouds beat clear blue skies?', optA: 'Drama clouds', optB: 'Clear blue' },
+      { question: 'Share the exact pin or gatekeep this spot?', optA: 'Drop the pin', optB: 'Gatekeep it' },
     ],
   },
   daily: {
@@ -314,11 +333,17 @@ const CURATED_PROMPTS = {
       { question: 'First cup of the day or round three?', optA: 'First cup', optB: 'Round three' },
       { question: 'Planned this morning or spontaneous detour?', optA: 'Planned out', optB: 'Total detour' },
       { question: 'Worth the queue or totally accidental stop?', optA: 'Waited for it', optB: 'Stumbled in' },
+      { question: 'Five-minute errand or two-hour wander?', optA: 'Quick errand', optB: 'Long wander' },
+      { question: 'Phone reminder habit or pure winging it?', optA: 'Scheduled', optB: 'Winging it' },
+      { question: 'Weekday staple or rare Saturday reset?', optA: 'Weekday', optB: 'Saturday' },
     ],
     verdict: [
       { question: 'Rainy 4 PM — hot chai or cold brew?', optA: 'Hot chai', optB: 'Cold brew' },
       { question: 'Elite everyday upgrade or skip the hype?', optA: 'Upgrade it', optB: 'Skip hype' },
       { question: 'Weekday lifesaver or weekend treat only?', optA: 'Every day', optB: 'Weekend only' },
+      { question: 'Keep the ritual sacred or switch it up?', optA: 'Keep sacred', optB: 'Mix it up' },
+      { question: 'Walk there or hail an auto?', optA: 'Walk it', optB: 'Take an auto' },
+      { question: 'Headphones on or raw city sounds?', optA: 'Music on', optB: 'City sounds' },
     ],
   },
   fits: {
@@ -326,11 +351,17 @@ const CURATED_PROMPTS = {
       { question: 'Took 2 minutes to pick or planned all week?', optA: '2-min throw', optB: 'Planned fit' },
       { question: 'Matched on purpose or happy accident?', optA: 'On purpose', optB: 'Pure luck' },
       { question: 'Thrift layer or boutique anchor piece?', optA: 'Thrift layer', optB: 'Boutique' },
+      { question: 'First time wearing or closet MVP since 2022?', optA: 'Debut wear', optB: 'Closet MVP' },
+      { question: 'Built around the shoes or the jacket?', optA: 'Shoes first', optB: 'Jacket first' },
+      { question: 'Under Rs 2k total or sneaky statement piece?', optA: 'Under Rs 2k', optB: 'Statement' },
     ],
     verdict: [
       { question: 'Swap the shoes or lock the fit as-is?', optA: 'Lock it in', optB: 'Swap shoes' },
       { question: 'Too bold for Tuesday or main character energy?', optA: 'Main character', optB: 'Dial it back' },
       { question: 'Tuck it in or leave it relaxed?', optA: 'Tuck it', optB: 'Relaxed' },
+      { question: 'Add a silver chain or keep it minimal?', optA: 'Add layers', optB: 'Keep clean' },
+      { question: 'Daytime brunch fit or evening rooftop ready?', optA: 'Brunch vibe', optB: 'Rooftop ready' },
+      { question: 'Roll the cuffs or leave full length?', optA: 'Roll cuffs', optB: 'Full length' },
     ],
   },
   other: {
@@ -338,11 +369,17 @@ const CURATED_PROMPTS = {
       { question: 'Happy accident or carefully staged?', optA: 'Accident', optB: 'Staged it' },
       { question: 'Keep forever or pass it along next week?', optA: 'Keep it', optB: 'Pass it on' },
       { question: 'Under Rs 500 or sneaky splurge?', optA: 'Under Rs 500', optB: 'Splurge' },
+      { question: 'Borrowed idea or completely original call?', optA: 'Inspired', optB: 'Original' },
+      { question: 'Fixed it in 5 minutes or took all Sunday?', optA: '5-min fix', optB: 'All Sunday' },
+      { question: 'Spotted first try or hidden in plain sight?', optA: 'Instant spot', optB: 'Took a while' },
     ],
     verdict: [
       { question: 'Smart move or mildly chaotic choice?', optA: 'Smart move', optB: 'Pure chaos' },
       { question: 'Underrated gem or easy pass?', optA: 'Underrated', optB: 'Easy pass' },
       { question: 'Try this tomorrow or admire from afar?', optA: 'Try it', optB: 'Just admire' },
+      { question: 'Worth the detour or save the energy?', optA: 'Worth it', optB: 'Skip detour' },
+      { question: 'Tell the group chat or keep it quiet?', optA: 'Share it', optB: 'Keep quiet' },
+      { question: '10/10 logic or charming nonsense?', optA: 'Pure logic', optB: 'Good chaos' },
     ],
   },
 };
@@ -377,9 +414,26 @@ const KEYWORD_PROMPTS = [
 
 let fallbackCursor = 0;
 
-function pickFallbackSuggestions({ hint = '', topic = '', kind = 'flip' }) {
+function seededShuffle(items, seed) {
+  const arr = items.slice();
+  let s = (Math.abs(Math.trunc(seed)) + 1) >>> 0;
+  for (let i = arr.length - 1; i > 0; i -= 1) {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    const j = s % (i + 1);
+    const tmp = arr[i];
+    arr[i] = arr[j];
+    arr[j] = tmp;
+  }
+  return arr;
+}
+
+function pickFallbackSuggestions({ hint = '', topic = '', kind = 'flip', salt = 0 }) {
   const safeKind = VALID_KINDS.includes(kind) ? kind : 'flip';
   const safeTopic = VALID_TOPICS.includes(topic) ? topic : 'other';
+  const numericSalt = Number.isFinite(Number(salt)) ? Math.abs(Math.trunc(Number(salt))) : 0;
+  const step = numericSalt > 0 ? numericSalt : fallbackCursor;
+  fallbackCursor = (fallbackCursor + 1) % 100000;
+
   const pool = [];
 
   for (const kw of KEYWORD_PROMPTS) {
@@ -394,7 +448,9 @@ function pickFallbackSuggestions({ hint = '', topic = '', kind = 'flip' }) {
   }
 
   const bucket = CURATED_PROMPTS[safeTopic] || CURATED_PROMPTS.other;
-  for (const item of bucket[safeKind]) {
+  const cycleSeed = Math.floor(step / 4) * 17 + safeTopic.length * 13 + safeKind.length;
+  const orderedBucket = seededShuffle(bucket[safeKind], cycleSeed);
+  for (const item of orderedBucket) {
     pool.push({
       question: item.question,
       optA: item.optA,
@@ -403,15 +459,18 @@ function pickFallbackSuggestions({ hint = '', topic = '', kind = 'flip' }) {
     });
   }
 
-  // Pull cross-topic variety so Shuffle stays fresh even on repeated clicks
-  const otherTopics = VALID_TOPICS.filter((t) => t !== safeTopic);
+  const otherTopics = seededShuffle(
+    VALID_TOPICS.filter((t) => t !== safeTopic),
+    cycleSeed + 29
+  );
   for (const t of otherTopics) {
-    const first = CURATED_PROMPTS[t][safeKind][fallbackCursor % CURATED_PROMPTS[t][safeKind].length];
-    if (first) {
+    const items = CURATED_PROMPTS[t][safeKind];
+    const pickedItem = items[(cycleSeed + t.length) % items.length];
+    if (pickedItem) {
       pool.push({
-        question: first.question,
-        optA: first.optA,
-        optB: first.optB,
+        question: pickedItem.question,
+        optA: pickedItem.optA,
+        optB: pickedItem.optB,
         topic: safeTopic === 'other' ? t : safeTopic,
       });
     }
@@ -426,9 +485,7 @@ function pickFallbackSuggestions({ hint = '', topic = '', kind = 'flip' }) {
     }
   }
 
-  const start = deduped.length > 3 ? fallbackCursor % deduped.length : 0;
-  fallbackCursor = (fallbackCursor + 1) % 10000;
-
+  const start = deduped.length > 3 ? (step * 3) % deduped.length : 0;
   const picked = [];
   for (let i = 0; i < deduped.length && picked.length < 3; i += 1) {
     picked.push(deduped[(start + i) % deduped.length]);
@@ -458,12 +515,13 @@ function parseGeminiJson(rawText) {
   }
 }
 
-async function generateGeminiSuggestions({ hint, topic, kind, imageDataUrl }) {
+async function generateGeminiSuggestions({ hint, topic, kind, imageDataUrl, salt = 0 }) {
   const apiKey = process.env.GOOGLE_AI_STUDIO_KEY || process.env.GEMINI_API_KEY;
   if (!apiKey) return null;
 
   const safeKind = VALID_KINDS.includes(kind) ? kind : 'flip';
   const safeTopic = VALID_TOPICS.includes(topic) ? topic : '';
+  const safeSalt = Number.isFinite(Number(salt)) ? Math.abs(Math.trunc(Number(salt))) % 10000 : 0;
   const modeDesc =
     safeKind === 'flip'
       ? 'a guessing game where there is a surprising true answer revealed after voting (e.g., homemade vs packet, thrift vs boutique, first try vs pro)'
@@ -474,6 +532,7 @@ async function generateGeminiSuggestions({ hint, topic, kind, imageDataUrl }) {
     `Mode: ${modeDesc}.`,
     safeTopic ? `Preferred topic: ${safeTopic}.` : 'Pick the best matching topic.',
     hint ? `User hint: "${hint}".` : '',
+    safeSalt > 0 ? `Shuffle variation #${safeSalt}: pick fresh angles and phrasing distinct from obvious first ideas.` : '',
     'Safety check: if the image or hint contains explicit, hateful, violent, harassing, or self-harm content, respond with {"safe":false,"suggestions":[]}.',
     'Otherwise return ONLY valid JSON (no markdown fences) matching:',
     '{"safe":true,"suggestions":[{"question":"...","optA":"...","optB":"...","topic":"dinners|thrift|desks|views|daily|fits|other"}]}',
@@ -611,6 +670,102 @@ async function requireAuth(req, res, next) {
 // Health check
 app.get('/api/health', (req, res) => {
   res.json({ ok: true, db: firebaseConfig.firestoreDatabaseId });
+});
+
+// Public read-only same-origin feed fallback (zero PII, zero flipSecrets)
+app.get('/api/posts', async (req, res) => {
+  if (!db) {
+    return res.status(503).json({ error: 'Database service unavailable.' });
+  }
+  try {
+    const snap = await db
+      .collection('posts')
+      .where('isPublic', '==', true)
+      .limit(60)
+      .get();
+
+    const posts = snap.docs
+      .map((docSnap) => {
+        const data = docSnap.data();
+        const ms =
+          data.createdAt && typeof data.createdAt.toMillis === 'function'
+            ? data.createdAt.toMillis()
+            : 0;
+        return { ms, post: serializePost(docSnap.id, data) };
+      })
+      .sort((a, b) => b.ms - a.ms)
+      .map((entry) => entry.post);
+
+    res.setHeader('Cache-Control', 'no-store');
+    return res.json({ posts });
+  } catch (err) {
+    console.error('[GET /api/posts] Error:', err?.message || err);
+    return res.status(500).json({ error: 'Could not load posts.' });
+  }
+});
+
+// Public read-only single post endpoint (zero flipSecrets)
+app.get('/api/posts/:postId', async (req, res) => {
+  const { postId } = req.params;
+  if (!DOC_ID_RE.test(postId)) {
+    return res.status(400).json({ error: 'Invalid post ID.' });
+  }
+  if (!db) {
+    return res.status(503).json({ error: 'Database service unavailable.' });
+  }
+  try {
+    const snap = await db.collection('posts').doc(postId).get();
+    if (!snap.exists || snap.data()?.isPublic !== true) {
+      return res.status(404).json({ error: 'Post not found.' });
+    }
+    res.setHeader('Cache-Control', 'no-store');
+    return res.json({ post: serializePost(snap.id, snap.data()) });
+  } catch (err) {
+    console.error('[GET /api/posts/:postId] Error:', err?.message || err);
+    return res.status(500).json({ error: 'Could not load post.' });
+  }
+});
+
+// Public read-only comments endpoint for a public post (no composite index required)
+app.get('/api/posts/:postId/comments', async (req, res) => {
+  const { postId } = req.params;
+  if (!DOC_ID_RE.test(postId)) {
+    return res.status(400).json({ error: 'Invalid post ID.' });
+  }
+  if (!db) {
+    return res.status(503).json({ error: 'Database service unavailable.' });
+  }
+  try {
+    const postSnap = await db.collection('posts').doc(postId).get();
+    if (!postSnap.exists || postSnap.data()?.isPublic !== true) {
+      return res.status(404).json({ error: 'Post not found.' });
+    }
+
+    const snap = await db
+      .collection('comments')
+      .where('postId', '==', postId)
+      .limit(200)
+      .get();
+
+    const comments = snap.docs
+      .filter((docSnap) => docSnap.data()?.isPublic === true)
+      .map((docSnap) => {
+        const data = docSnap.data();
+        const ms =
+          data.createdAt && typeof data.createdAt.toMillis === 'function'
+            ? data.createdAt.toMillis()
+            : 0;
+        return { ms, comment: serializeComment(docSnap.id, data) };
+      })
+      .sort((a, b) => a.ms - b.ms)
+      .map((entry) => entry.comment);
+
+    res.setHeader('Cache-Control', 'no-store');
+    return res.json({ comments });
+  } catch (err) {
+    console.error('[GET /api/posts/:postId/comments] Error:', err?.message || err);
+    return res.status(500).json({ error: 'Could not load comments.' });
+  }
 });
 
 // Create post + isolated flipSecret in atomic batch
@@ -1195,9 +1350,11 @@ app.post('/api/suggest-prompt', async (req, res) => {
     DATA_IMAGE_RE.test(body.imageDataUrl)
       ? body.imageDataUrl
       : '';
+  const rawSalt = body.salt ?? body.offset ?? 0;
+  const salt = Number.isFinite(Number(rawSalt)) ? Math.abs(Math.trunc(Number(rawSalt))) : 0;
 
   try {
-    const aiResult = await generateGeminiSuggestions({ hint, topic, kind, imageDataUrl });
+    const aiResult = await generateGeminiSuggestions({ hint, topic, kind, imageDataUrl, salt });
     if (aiResult) {
       return res.json({
         suggestions: aiResult.suggestions,
@@ -1210,7 +1367,7 @@ app.post('/api/suggest-prompt', async (req, res) => {
   }
 
   return res.json({
-    suggestions: pickFallbackSuggestions({ hint, topic, kind }),
+    suggestions: pickFallbackSuggestions({ hint, topic, kind, salt }),
     aiPowered: false,
     safe: true,
   });
