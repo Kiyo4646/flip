@@ -82,6 +82,9 @@ export const CommentsModal: React.FC<CommentsModalProps> = ({
       q,
       (snap) => {
         if (cancelled) return;
+        if (snap.metadata.fromCache && snap.empty) {
+          return;
+        }
         snapshotSucceeded = true;
         const list: CommentRecord[] = snap.docs.map((d) => ({
           id: d.id,

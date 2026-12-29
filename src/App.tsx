@@ -84,6 +84,7 @@ export const App: React.FC = () => {
   const [selectedAuthorId, setSelectedAuthorId] = useState<string | null>(null);
   const [deepLinkPostId, setDeepLinkPostId] = useState<string | null>(() => parseDeepLinkPostId());
   const [deepLinkPost, setDeepLinkPost] = useState<FlipPost | null>(null);
+  const [deepLinkLoading, setDeepLinkLoading] = useState<boolean>(() => Boolean(parseDeepLinkPostId()));
 
   const [themePref, setThemePref] = useState<ThemePreference>(getInitialTheme);
   const [user, setUser] = useState<User | null>(null);
@@ -193,6 +194,9 @@ export const App: React.FC = () => {
       q,
       (snap) => {
         if (cancelled) return;
+        if (snap.metadata.fromCache && snap.empty) {
+          return;
+        }
         snapshotSucceeded = true;
         const list: FlipPost[] = snap.docs.map((d) => ({
           id: d.id,
@@ -222,37 +226,50 @@ export const App: React.FC = () => {
   useEffect(() => {
     if (!deepLinkPostId) {
       setDeepLinkPost(null);
+      setDeepLinkLoading(false);
       return;
     }
     const existing = publicPosts.find((p) => p.id === deepLinkPostId);
     if (existing) {
       setDeepLinkPost(existing);
+      setDeepLinkLoading(false);
+      return;
+    }
+    if (deepLinkPost && deepLinkPost.id === deepLinkPostId) {
+      setDeepLinkLoading(false);
       return;
     }
     let cancelled = false;
+    setDeepLinkLoading(true);
     void (async () => {
       try {
-        const fromApi = await apiGetPost(deepLinkPostId);
-        if (!cancelled && fromApi) {
-          setDeepLinkPost(fromApi);
-          return;
+        try {
+          const fromApi = await apiGetPost(deepLinkPostId);
+          if (!cancelled && fromApi) {
+            setDeepLinkPost(fromApi);
+            return;
+          }
+        } catch (err) {
+          console.warn('Deep-link API fetch skipped:', err);
         }
-      } catch (err) {
-        console.warn('Deep-link API fetch skipped:', err);
-      }
-      try {
-        const snap = await getDoc(doc(db, 'posts', deepLinkPostId));
-        if (!cancelled && snap.exists()) {
-          setDeepLinkPost({ id: snap.id, ...(snap.data() as Omit<FlipPost, 'id'>) });
+        try {
+          const snap = await getDoc(doc(db, 'posts', deepLinkPostId));
+          if (!cancelled && snap.exists()) {
+            setDeepLinkPost({ id: snap.id, ...(snap.data() as Omit<FlipPost, 'id'>) });
+          }
+        } catch (err) {
+          console.warn('Deep-link Firestore fetch skipped:', err);
         }
-      } catch (err) {
-        console.warn('Deep-link Firestore fetch skipped:', err);
+      } finally {
+        if (!cancelled) {
+          setDeepLinkLoading(false);
+        }
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, [deepLinkPostId, publicPosts]);
+  }, [deepLinkPostId, publicPosts, deepLinkPost]);
 
   // Keep document.title synced when navigating into or out of /f/:postId
   useEffect(() => {
@@ -917,7 +934,7 @@ export const App: React.FC = () => {
                       showDelete={user?.uid === deepLinkPost.ownerId}
                     />
                   </div>
-                ) : feedLoading ? (
+                ) : feedLoading || deepLinkLoading ? (
                   <div className="skeleton-card" style={{ height: 520 }}>
                     <div className="skeleton-shimmer" style={{ width: '100%', height: '100%' }} />
                   </div>
