@@ -38,9 +38,9 @@ node_modules/@firebase/installations-compat/
 node_modules/@firebase/app-check/
 node_modules/@firebase/app-check-compat/
 node_modules/@firebase/eslint-plugin-security-rules/
-src/
-.cache/
-coverage/
+/src/
+/.cache/
+/coverage/
 *.map
 *.d.ts
 *.log
