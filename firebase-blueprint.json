@@ -1,0 +1,246 @@
+{
+  "appName": "flip",
+  "projectId": "imperial-shadow-75zxv",
+  "databaseId": "flip-db",
+  "region": "asia-south1",
+  "entities": {
+    "Post": {
+      "title": "Post",
+      "description": "Public visual decision card (Verdict or Flip reveal) without hidden answer fields.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "description": "Firebase Auth UID of the poster or 'seed-curator' for showcase posts." },
+        "authorHandle": { "type": "string", "minLength": 2, "maxLength": 30 },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "authorInitials": { "type": "string", "minLength": 1, "maxLength": 2 },
+        "authorColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "place": { "type": "string", "maxLength": 40 },
+        "topic": { "type": "string", "enum": ["dinners", "thrift", "desks", "views", "daily", "fits", "other"] },
+        "kind": { "type": "string", "enum": ["verdict", "flip"] },
+        "imageUrl": { "type": "string", "maxLength": 180000, "description": "Relative /images/<file> path or compressed jpeg/webp base64 data URI." },
+        "question": { "type": "string", "minLength": 3, "maxLength": 110 },
+        "optA": { "type": "string", "minLength": 1, "maxLength": 28 },
+        "optB": { "type": "string", "minLength": 1, "maxLength": 28 },
+        "votesA": { "type": "integer", "minimum": 0 },
+        "votesB": { "type": "integer", "minimum": 0 },
+        "commentsCount": { "type": "integer", "minimum": 0 },
+        "isPublic": { "type": "boolean" },
+        "isFriendSeed": { "type": "boolean" },
+        "isSeed": { "type": "boolean" },
+        "privacyBlurred": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Firestore Timestamp" }
+      },
+      "required": [
+        "ownerId",
+        "authorHandle",
+        "authorName",
+        "authorInitials",
+        "authorColor",
+        "place",
+        "topic",
+        "kind",
+        "imageUrl",
+        "question",
+        "optA",
+        "optB",
+        "votesA",
+        "votesB",
+        "commentsCount",
+        "isPublic",
+        "isFriendSeed",
+        "isSeed",
+        "privacyBlurred",
+        "createdAt"
+      ]
+    },
+    "FlipSecret": {
+      "title": "FlipSecret",
+      "description": "Server-only hidden reveal answer and note isolating blind-vote truth from clients.",
+      "type": "object",
+      "properties": {
+        "correctSide": { "type": "string", "enum": ["A", "B", "none"] },
+        "revealNote": { "type": "string", "maxLength": 240 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": ["correctSide", "revealNote", "ownerId"]
+    },
+    "Vote": {
+      "title": "Vote",
+      "description": "Per-user immutable vote receipt keyed by {postId}_{uid}.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "posterId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "voterId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "side": { "type": "string", "enum": ["A", "B"] },
+        "kind": { "type": "string", "enum": ["verdict", "flip"] },
+        "isCorrect": { "type": "boolean" },
+        "correctSide": { "type": "string", "enum": ["A", "B", "none"] },
+        "revealNote": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Firestore Timestamp" }
+      },
+      "required": [
+        "postId",
+        "posterId",
+        "voterId",
+        "side",
+        "kind",
+        "isCorrect",
+        "correctSide",
+        "revealNote",
+        "createdAt"
+      ]
+    },
+    "Comment": {
+      "title": "Comment",
+      "description": "Public clapback or photo reply on a post.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "authorHandle": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "authorInitials": { "type": "string", "minLength": 1, "maxLength": 2 },
+        "authorColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "text": { "type": "string", "maxLength": 240 },
+        "photoUrl": { "type": "string", "maxLength": 150000, "description": "Empty string, /images/<file>, or compressed jpeg/webp data URI." },
+        "side": { "type": "string", "enum": ["A", "B", "none"] },
+        "isPublic": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Firestore Timestamp" }
+      },
+      "required": [
+        "postId",
+        "ownerId",
+        "authorHandle",
+        "authorInitials",
+        "authorColor",
+        "text",
+        "photoUrl",
+        "side",
+        "isPublic",
+        "createdAt"
+      ]
+    },
+    "User": {
+      "title": "User",
+      "description": "Private owner-only profile and server-maintained voting stats.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "handle": { "type": "string", "minLength": 2, "maxLength": 30 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "bio": { "type": "string", "maxLength": 140 },
+        "avatarColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "streak": { "type": "integer", "minimum": 0 },
+        "totalVotes": { "type": "integer", "minimum": 0 },
+        "flipTotal": { "type": "integer", "minimum": 0 },
+        "flipCorrect": { "type": "integer", "minimum": 0 },
+        "savedPostIds": { "type": "array", "maxItems": 100, "uniqueItems": true, "items": { "type": "string" } },
+        "vibeTags": { "type": "array", "maxItems": 10, "items": { "type": "string" } },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Firestore Timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Firestore Timestamp" }
+      },
+      "required": [
+        "uid",
+        "handle",
+        "displayName",
+        "bio",
+        "avatarColor",
+        "streak",
+        "totalVotes",
+        "flipTotal",
+        "flipCorrect",
+        "savedPostIds",
+        "vibeTags",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FriendScore": {
+      "title": "FriendScore",
+      "description": "Server-maintained accuracy leaderboard record keyed by {posterId}_{voterId}.",
+      "type": "object",
+      "properties": {
+        "posterId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "voterId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "voterHandle": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "voterInitials": { "type": "string", "minLength": 1, "maxLength": 2 },
+        "voterColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "flipTotal": { "type": "integer", "minimum": 0 },
+        "flipCorrect": { "type": "integer", "minimum": 0 },
+        "totalVotes": { "type": "integer", "minimum": 0 },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Firestore Timestamp" }
+      },
+      "required": [
+        "posterId",
+        "voterId",
+        "voterHandle",
+        "voterInitials",
+        "voterColor",
+        "flipTotal",
+        "flipCorrect",
+        "totalVotes",
+        "updatedAt"
+      ]
+    },
+    "Activity": {
+      "title": "Activity",
+      "description": "Recipient-scoped notification event created by the server.",
+      "type": "object",
+      "properties": {
+        "recipientId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorHandle": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "actorColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
+        "postId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "type": { "type": "string", "enum": ["vote", "comment", "photo_reply", "streak"] },
+        "message": { "type": "string", "maxLength": 220 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Firestore Timestamp" }
+      },
+      "required": [
+        "recipientId",
+        "actorId",
+        "actorHandle",
+        "actorColor",
+        "postId",
+        "type",
+        "message",
+        "read",
+        "createdAt"
+      ]
+    }
+  },
+  "auth": {
+    "providers": ["google.com"]
+  },
+  "firestore": {
+    "/posts/{postId}": {
+      "schema": { "$ref": "#/entities/Post" },
+      "description": "Public visual decision cards. Readable if public or by owner; all writes and cascading deletes go exclusively through server Admin SDK."
+    },
+    "/flipSecrets/{postId}": {
+      "schema": { "$ref": "#/entities/FlipSecret" },
+      "description": "Server-only hidden reveal answer and note. Client reads and writes are denied."
+    },
+    "/votes/{voteId}": {
+      "schema": { "$ref": "#/entities/Vote" },
+      "description": "One-vote-per-user receipts keyed by {postId}_{uid}. Readable only by voter; writes are server-only."
+    },
+    "/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/Comment" },
+      "description": "Public clapbacks and photo replies on public posts. Readable if public or by owner; all creates and deletes go exclusively through server Admin SDK."
+    },
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Private owner-only profile documents. Stats and vibeTags are immutable to clients; delete is denied."
+    },
+    "/friendScores/{docId}": {
+      "schema": { "$ref": "#/entities/FriendScore" },
+      "description": "Accuracy scores between voter and poster keyed by {posterId}_{voterId}. Server-only writes."
+    },
+    "/activity/{notifId}": {
+      "schema": { "$ref": "#/entities/Activity" },
+      "description": "Recipient-only activity notifications. Server creates; recipient may only toggle read (deletes denied)."
+    }
+  }
+}

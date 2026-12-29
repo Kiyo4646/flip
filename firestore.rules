@@ -1,0 +1,229 @@
+rules_version = '2';
+
+// Assumed Data Model (Firestore Enterprise DB: flip-db)
+// - posts/{postId}: Public social showcase feed (NO PII; answers isolated in flipSecrets; server writes only)
+//     ownerId, authorHandle, authorName, authorInitials, authorColor, place, topic, kind,
+//     imageUrl, question, optA, optB, votesA, votesB, commentsCount, isPublic,
+//     isFriendSeed, isSeed, privacyBlurred, createdAt.
+// - flipSecrets/{postId}: Blind-vote anti-cheat answers (server Admin SDK only)
+//     correctSide ('A'|'B'|'none'), revealNote (string 0..240), ownerId (string).
+// - votes/{postId}_{uid}: Per-user vote records (server Admin SDK writes only)
+//     postId, posterId, voterId, side ('A'|'B'), kind ('verdict'|'flip'),
+//     isCorrect (bool), correctSide ('A'|'B'|'none'), revealNote (string 0..240), createdAt (timestamp).
+// - comments/{commentId}: Public clapbacks and photo replies (server Admin SDK writes/deletes only)
+//     postId, ownerId, authorHandle, authorInitials, authorColor, text, photoUrl, side, isPublic, createdAt.
+// - users/{uid}: Private owner-only profile (zero PII shared with non-owners)
+//     uid (string 1..128, immutable), handle (^[a-zA-Z0-9._-]{2,30}$), displayName (string 1..40),
+//     bio (string 0..140), avatarColor (hex #RRGGBB),
+//     streak/totalVotes/flipTotal/flipCorrect (int >= 0, 0 on create, immutable on update),
+//     savedPostIds (unique docId list <= 100, empty on create, prepend-validated on update),
+//     vibeTags (list <= 10, empty on create, immutable to clients on update),
+//     createdAt (timestamp == request.time on create, immutable), updatedAt (timestamp == request.time).
+// - friendScores/{posterId}_{voterId}: Poster/voter flip accuracy leaderboard (server Admin SDK writes only)
+//     posterId, voterId, voterHandle, voterInitials, voterColor, flipTotal, flipCorrect, totalVotes, updatedAt.
+// - activity/{notifId}: Per-recipient notifications (server Admin SDK creates/deletes only)
+//     recipientId (string 1..128), actorId (string 1..128), actorHandle (string 1..30),
+//     actorColor (hex #RRGGBB), postId (string 1..128),
+//     type ('vote'|'comment'|'photo_reply'|'streak'), message (string 1..220),
+//     read (bool, mutable by recipient only), createdAt (timestamp).
+//
+// Access Matrix
+// - posts/{postId}:
+//     get, list: anyone if isPublic == true, or signed-in owner (ownerId == request.auth.uid)
+//     create, update, delete: denied (verified Express Admin SDK routes handle creation, updates, and cascading deletes)
+// - flipSecrets/{postId}:
+//     read, write: denied (server Admin SDK only)
+// - votes/{voteId}:
+//     get, list: signed-in voter only (voterId == request.auth.uid)
+//     write: denied (server Admin SDK transaction only)
+// - comments/{commentId}:
+//     get, list: anyone if isPublic == true, or signed-in owner (ownerId == request.auth.uid)
+//     create, update, delete: denied (verified Express Admin SDK routes atomically derive metadata, side, counters, and activity)
+// - users/{uid}:
+//     get: owner only (request.auth.uid == uid)
+//     list: denied
+//     create: owner only with uid == uid == request.auth.uid, counters == 0, lists empty, timestamps == request.time
+//     update: owner only -> handle, displayName, bio, avatarColor, savedPostIds (prepend docId-validated), updatedAt == request.time
+//     delete: denied (prevents stat wiping via delete + recreate)
+// - friendScores/{docId}:
+//     get, list: signed-in poster or voter (posterId == request.auth.uid || voterId == request.auth.uid)
+//     write: denied (server Admin SDK only)
+// - activity/{notifId}:
+//     get, list: signed-in recipient only (recipientId == request.auth.uid)
+//     create, delete: denied (server Admin SDK only)
+//     update: signed-in recipient only -> ONLY read (bool)
+// - /{document=**}:
+//     read, write: denied (default deny fallback)
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidString(value, minLen, maxLen) {
+      return value is string
+        && value.size() >= minLen
+        && value.size() <= maxLen;
+    }
+
+    function isValidDocId(value) {
+      return isValidString(value, 1, 128)
+        && value.matches("^[a-zA-Z0-9_-]+$");
+    }
+
+    function isValidHexColor(value) {
+      return value is string
+        && value.size() == 7
+        && value.matches("^#[0-9a-fA-F]{6}$");
+    }
+
+    function isValidList(value, maxLen) {
+      return value is list && value.size() <= maxLen;
+    }
+
+    function isValidSavedPostIdsUpdate(prev, next) {
+      return isValidList(next, 100)
+        && next.size() == next.toSet().size()
+        && (next.toSet().difference(prev.toSet()).size() == 0
+          || (next.toSet().difference(prev.toSet()).size() == 1
+            && next.size() >= 1
+            && isValidDocId(next[0])
+            && !(next[0] in prev)));
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll([
+          'uid', 'handle', 'displayName', 'bio', 'avatarColor',
+          'streak', 'totalVotes', 'flipTotal', 'flipCorrect',
+          'savedPostIds', 'vibeTags', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'handle', 'displayName', 'bio', 'avatarColor',
+          'streak', 'totalVotes', 'flipTotal', 'flipCorrect',
+          'savedPostIds', 'vibeTags', 'createdAt', 'updatedAt'
+        ])
+        && isValidString(data.uid, 1, 128)
+        && data.handle is string
+        && data.handle.matches("^[a-zA-Z0-9._-]{2,30}$")
+        && isValidString(data.displayName, 1, 40)
+        && isValidString(data.bio, 0, 140)
+        && isValidHexColor(data.avatarColor)
+        && data.streak is int && data.streak >= 0
+        && data.totalVotes is int && data.totalVotes >= 0
+        && data.flipTotal is int && data.flipTotal >= 0
+        && data.flipCorrect is int && data.flipCorrect >= 0
+        && isValidList(data.savedPostIds, 100)
+        && data.savedPostIds.toSet().size() == data.savedPostIds.size()
+        && isValidList(data.vibeTags, 10)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidActivity(data) {
+      return data.keys().hasAll([
+          'recipientId', 'actorId', 'actorHandle', 'actorColor',
+          'postId', 'type', 'message', 'read', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'recipientId', 'actorId', 'actorHandle', 'actorColor',
+          'postId', 'type', 'message', 'read', 'createdAt'
+        ])
+        && isValidString(data.recipientId, 1, 128)
+        && isValidString(data.actorId, 1, 128)
+        && isValidString(data.actorHandle, 1, 30)
+        && isValidHexColor(data.actorColor)
+        && isValidString(data.postId, 1, 128)
+        && data.type in ['vote', 'comment', 'photo_reply', 'streak']
+        && isValidString(data.message, 1, 220)
+        && data.read is bool
+        && data.createdAt is timestamp;
+    }
+
+    function isValidActivityUpdate(data) {
+      return isValidActivity(data)
+        && data.diff(resource.data).affectedKeys().hasOnly(['read']);
+    }
+
+    match /posts/{postId} {
+      allow get, list: if resource.data.isPublic == true
+        || (isAuthenticated() && resource.data.ownerId == request.auth.uid);
+      allow create, update, delete: if false;
+    }
+
+    match /flipSecrets/{postId} {
+      allow read, write: if false;
+    }
+
+    match /votes/{voteId} {
+      allow get, list: if isAuthenticated() && resource.data.voterId == request.auth.uid;
+      allow write: if false;
+    }
+
+    match /comments/{commentId} {
+      allow get, list: if resource.data.isPublic == true
+        || (isAuthenticated() && resource.data.ownerId == request.auth.uid);
+      allow create, update, delete: if false;
+    }
+
+    match /users/{uid} {
+      allow get: if isOwner(uid);
+      allow list: if false;
+      allow create: if isOwner(uid)
+        && request.resource.data.uid == uid
+        && request.resource.data.uid == request.auth.uid
+        && isValidUser(request.resource.data)
+        && request.resource.data.streak == 0
+        && request.resource.data.totalVotes == 0
+        && request.resource.data.flipTotal == 0
+        && request.resource.data.flipCorrect == 0
+        && request.resource.data.savedPostIds.size() == 0
+        && request.resource.data.vibeTags.size() == 0
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if isOwner(uid)
+        && isValidUser(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'handle', 'displayName', 'bio', 'avatarColor', 'savedPostIds', 'updatedAt'
+        ])
+        && areImmutableFieldsUnchanged([
+          'uid', 'streak', 'totalVotes', 'flipTotal', 'flipCorrect', 'vibeTags', 'createdAt'
+        ])
+        && request.resource.data.updatedAt == request.time
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['savedPostIds'])
+          || isValidSavedPostIdsUpdate(resource.data.get('savedPostIds', []), request.resource.data.savedPostIds));
+      allow delete: if false;
+    }
+
+    match /friendScores/{docId} {
+      allow get, list: if isAuthenticated()
+        && (resource.data.posterId == request.auth.uid || resource.data.voterId == request.auth.uid);
+      allow write: if false;
+    }
+
+    match /activity/{notifId} {
+      allow get, list: if isAuthenticated() && resource.data.recipientId == request.auth.uid;
+      allow create, delete: if false;
+      allow update: if isAuthenticated()
+        && resource.data.recipientId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read'])
+        && isValidActivityUpdate(request.resource.data)
+        && areImmutableFieldsUnchanged([
+          'recipientId', 'actorId', 'actorHandle', 'actorColor',
+          'postId', 'type', 'message', 'createdAt'
+        ]);
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
